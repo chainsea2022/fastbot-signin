@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>經濟部服務業推廣上雲計畫 - 線上簽到工具</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #f0f9ff, #dbeafe);
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 42rem; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0369a1;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0284c7;
+            text-align: center;
+            margin-bottom: 0.25rem;
+        }
+        h3 { font-size: 1.125rem; color: #0ea5e9; text-align: center; }
+        .form-group { margin-bottom: 1.25rem; }
+        label {
+            display: block;
+            color: #0369a1;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .required { color: #ef4444; }
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #bae6fd;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #0ea5e9;
+        }
+        .time-display {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #f0f9ff;
+            border: 2px solid #bae6fd;
+            border-radius: 0.5rem;
+            color: #0369a1;
+            font-weight: 500;
+        }
+        .btn {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: background-color 0.2s;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background-color: #0ea5e9; color: white; }
+        .btn-primary:hover:not(:disabled) { background-color: #0284c7; }
+        .btn-secondary { background-color: #0284c7; color: white; }
+        .btn-secondary:hover:not(:disabled) { background-color: #0369a1; }
+        .success-message {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background-color: #22c55e;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: fade-in 0.3s ease-out;
+            z-index: 1000;
+        }
+        .hidden { display: none !important; }
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        svg { flex-shrink: 0; }
+        iframe { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 標題區域 -->
+        <div class="card">
+            <h1>經濟部服務業推廣上雲計畫</h1>
+            <h2>程曦資訊 fastbot顧問線上導入會議</h2>
+            <h3>線上簽到工具（雲端同步版）</h3>
+        </div>
+
+        <!-- 簽到表單 -->
+        <div class="card">
+            <iframe name="hidden_iframe" id="hidden_iframe"></iframe>
+            <form
+                id="signInForm"
+                action="https://script.google.com/macros/s/AKfycbyKZmf53VkKYJ1UWqWVHtzvK-6KUkUaegJmxhUAYxQcOnRm46uqKgSgdooUSARAzu7i0g/exec"
+                method="POST"
+                target="hidden_iframe"
+            >
+                <div class="form-group">
+                    <label>企業名稱 <span class="required">*</span></label>
+                    <input type="text" id="companyName" name="companyName" placeholder="請輸入企業名稱" required />
+                </div>
+
+                <div class="form-group">
+                    <label>統一編號 <span class="required">*</span></label>
+                    <input type="text" id="taxId" name="taxId" placeholder="請輸入統一編號" required />
+                </div>
+
+                <div class="form-group">
+                    <label>姓名 <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" placeholder="請輸入姓名" required />
+                </div>
+
+                <div class="form-group">
+                    <label>簽到時間（系統自動記錄）</label>
+                    <div id="currentTime" class="time-display"></div>
+                    <!-- 後端會自己產生時間，不需要前端送 -->
+                    <input type="hidden" name="action" value="signin">
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span id="submitBtnText">確認簽到</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- 查看記錄按鈕（密碼保護） -->
+        <div class="card">
+            <button onclick="openSheets()" class="btn btn-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                查看所有簽到記錄
+            </button>
+        </div>
+
+        <!-- 成功訊息（視覺提示） -->
+        <div id="successMessage" class="success-message hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>簽到送出中，請稍候查看試算表。</span>
+        </div>
+    </div>
+
+    <script>
+        const SHEETS_ID = '1qgt52Jo-D552IfAOcy5nIppwwQzV9-cPnj3H8b5UqKE';
+        const VIEW_PASSWORD = 'Cs84459043$';
+
+        function init() {
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            const form = document.getElementById('signInForm');
+            form.addEventListener('submit', () => {
+                const btn = document.getElementById('submitBtn');
+                const btnText = document.getElementById('submitBtnText');
+                btn.disabled = true;
+                btnText.textContent = '簽到送出中...';
+                showSuccess();
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btnText.textContent = '確認簽到';
+                    form.reset();
+                }, 1500);
+            });
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const y  = now.getFullYear();
+            const m  = String(now.getMonth() + 1).padStart(2, '0');
+            const d  = String(now.getDate()).padStart(2, '0');
+            const h  = String(now.getHours()).padStart(2, '0');
+            const mi = String(now.getMinutes()).padStart(2, '0');
+            const s  = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('currentTime').textContent =
+                `${y}/${m}/${d} ${h}:${mi}:${s}`;
+        }
+
+        function showSuccess() {
+            const msg = document.getElementById('successMessage');
+            msg.classList.remove('hidden');
+            setTimeout(() => msg.classList.add('hidden'), 2000);
+        }
+
+        function openSheets() {
+            const input = prompt('請輸入密碼以查看簽到記錄：');
+            if (input === VIEW_PASSWORD) {
+                window.open(`https://docs.google.com/spreadsheets/d/${SHEETS_ID}/edit`, '_blank');
+            } else if (input !== null) {
+                alert('密碼錯誤，無法開啟簽到記錄。');
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
